@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Immersive Kyoto</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  background: radial-gradient(circle at center, #1e1e1e 0%, #0a0a0a 100%);
+  color: #f5f5f5;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  overflow-x: hidden;
+}
+
+.section {
+  display: none;
+  width: 100%;
+  max-width: 600px;
+  padding: 60px 20px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+
+.section.active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 1;
+}
+
+h1 {
+  font-weight: 300;
+  line-height: 2.2;
+  font-size: 1.3rem;
+  letter-spacing: 0.15rem;
+  margin-bottom: 2rem;
+}
+
+.choice {
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 20px;
+  margin: 12px 0;
+  width: 100%;
+  max-width: 320px;
+  cursor: pointer;
+  background: rgba(255,255,255,0.02);
+  transition: all 0.4s ease;
+}
+
+.choice:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: #fff;
+}
+
+.course-container { width: 100%; margin-top: 20px; }
+
+.spot {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 24px;
+  margin-bottom: 20px;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.8s ease;
+}
+
+.spot.show { opacity: 1; transform: translateY(0); }
+
+.spot-name { font-size: 1.1rem; color: #d4af37; margin-bottom: 8px; }
+
+.spot-desc { font-size: 0.85rem; line-height: 1.8; opacity: 0.7; margin-bottom: 15px; }
+
+.map-btn {
+  display: inline-block;
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.75rem;
+  border: 1px solid rgba(255,255,255,0.3);
+  padding: 8px 16px;
+  transition: 0.3s;
+}
+
+.arrow { color: #d4af37; margin-bottom: 15px; opacity: 0.5; }
+
+.retry-btn {
+  margin-top: 40px;
+  font-size: 0.8rem;
+  opacity: 0.5;
+  cursor: pointer;
+  text-decoration: underline;
+  padding-bottom: 40px;
+}
+</style>
+</head>
+<body>
+
+<div class="section active" id="intro">
+  <h1>いま、あなたは京都駅に立っています。<br><br>ただし、行き先はまだ決まっていません。</h1>
+</div>
+
+<div class="section" id="select">
+  <h1>どの京都を、生きますか。</h1>
+  <div class="choice" onclick="go('time')">時代をさかのぼる</div>
+  <div class="choice" onclick="go('person')">誰かの人生を歩く</div>
+  <div class="choice" onclick="go('classic')">最短距離で巡る</div>
+</div>
+
+<div class="section" id="result">
+  <h1 id="resultTitle"></h1>
+  <div class="course-container" id="courseContent"></div>
+  <div class="retry-btn" onclick="location.reload()">もう一度、旅の始まりへ</div>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  const next = document.getElementById(id);
+  next.style.display = 'flex';
+  setTimeout(() => next.classList.add('active'), 50);
+}
+
+// 最初の待ち時間
+setTimeout(() => show('select'), 3500);
+
+const data = {
+  time: {
+    title: "時間を遡る旅",
+    spots: [
+      { name: "南禅寺 水路閣", q: "南禅寺 水路閣", desc: "明治の息吹を残す赤煉瓦。ここから過去への扉が開きます。" },
+      { name: "建仁寺", q: "建仁寺", desc: "鎌倉時代の禅の風。双龍図に見守られ、心を整える時間を。" },
+      { name: "下鴨神社", q: "下鴨神社", desc: "平安以前から続く原生林。京都の原点、その静寂の奥へ。" }
+    ]
+  },
+  person: {
+    title: "誰かの人生を歩く",
+    spots: [
+      { name: "本能寺", q: "本能寺", desc: "織田信長、最後の日。彼が最後に見た空を想像しながら。" },
+      { name: "瑞泉寺", q: "瑞泉寺", desc: "豊臣秀次と一族の悲劇。歴史の影に咲く、静かな祈りの場所。" },
+      { name: "高台寺", q: "高台寺", desc: "ねね（北政所）が余生を過ごした場所。彼女が守り抜いた愛の形。" }
+    ]
+  },
+  classic: {
+    title: "最短距離で巡る",
+    spots: [
+      { name: "三十三間堂", q: "三十三間堂", desc: "1001体の観音像。圧倒的な密度で京都の「凄み」を体感します。" },
+      { name: "清水寺", q: "清水寺", desc: "京都の象徴。舞台から見下ろす街並みは、いつの時代も特別です。" },
+      { name: "錦市場", q: "錦市場", desc: "旅の締めくくりは京の食卓へ。活気あふれるアーケードを歩く。" }
+    ]
+  }
+};
+
+function go(type) {
+  show('result');
+  const content = data[type];
+  document.getElementById('resultTitle').innerText = content.title;
+  
+  const container = document.getElementById('courseContent');
+  container.innerHTML = "";
+
+  content.spots.forEach((spot, index) => {
+    if(index > 0) {
+      const arrow = document.createElement('div');
+      arrow.className = "arrow";
+      arrow.innerText = "▼";
+      container.appendChild(arrow);
+    }
+
+    const div = document.createElement('div');
+    div.className = "spot";
+    
+    // Google Map リンク (安全な文字列連結に変更)
+    var mapUrl = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(spot.q);
+
+    // 文字化けを防ぐため、1行ずつ丁寧に組み立て
+    var html = "";
+    html += '<div class="spot-name">' + spot.name + '</div>';
+    html += '<div class="spot-desc">' + spot.desc + '</div>';
+    html += '<a href="' + mapUrl + '" target="_blank" class="map-btn">経路を調べる</a>';
+    
+    div.innerHTML = html;
+    container.appendChild(div);
+
+    setTimeout(function() {
+      div.classList.add('show');
+    }, 100 + (index * 400));
+  });
+  
+  // 結果画面へ切り替わった後、一番上にスクロール
+  window.scrollTo(0, 0);
+}
+</script>
+
+</body>
+</html>
